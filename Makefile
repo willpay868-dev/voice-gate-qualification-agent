@@ -2,8 +2,8 @@
 .PHONY: setup test lint security eval demo
 
 setup:
-	python3 -m venv .venv
-	.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 
 test:
 	.venv/bin/python -m pytest tests/ -q
