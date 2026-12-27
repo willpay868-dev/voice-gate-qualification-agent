@@ -1,0 +1,30 @@
+# CI quality gates.
+# Runs the same checks verified locally (Dec 26, 2026):
+# pytest (60 tests), ruff + bandit on the core gate files, and the
+# deterministic golden-set eval (12 cases, offline, no secrets).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint (ruff, core gate files)
+        run: ruff check src/gate_core.py src/graph_port.py src/security_layer.py
+      - name: Security scan (bandit, core gate files)
+        run: bandit -q src/gate_core.py src/graph_port.py src/security_layer.py src/resilience.py src/eval_suite.py
+      - name: Tests (pytest)
+        run: python -m pytest tests/ -q
+      - name: Golden eval (deterministic, offline)
+        run: PYTHONPATH=src python eval/eval_runner.py
